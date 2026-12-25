@@ -7,6 +7,7 @@ import com.ledgerFlow.user.service.UserService;
 import com.ledgerFlow.wallet.service.WalletService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -14,6 +15,8 @@ public class AuthService {
     private final UserService userService;
     private final WalletService walletService;
 
+
+    @Transactional
     public UserResponse register(RegisterRequest req){
         User user = userService.createUser(req);
         walletService.createWallet(user);
