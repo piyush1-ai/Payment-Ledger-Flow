@@ -1,4 +1,4 @@
-package com.ledgerFlow.common;
+package com.ledgerFlow.common.health;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

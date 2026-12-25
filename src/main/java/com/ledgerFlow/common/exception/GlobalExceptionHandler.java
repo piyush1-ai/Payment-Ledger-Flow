@@ -20,8 +20,8 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     // Error our own services throw on purpose
-    @ExceptionHandler(DuplicateResourceException.class)
-    public ResponseEntity<ErrorResponse> handleDuplicate(DuplicateResourceException ex){
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicate(BusinessException ex){
         return ResponseEntity.status(ex.getStatus())
                 .body(new ErrorResponse(ex.getCode(), ex.getMessage()));
     }

@@ -1,6 +1,4 @@
-package com.ledgerFlow.common;
-
-import org.springframework.beans.factory.annotation.Value;
+package com.ledgerFlow.common.health;
 
 public record HealthResponse(String status ,  String app) {
 }
