@@ -1,6 +1,6 @@
-package com.ledgerFlow.wallet;
+package com.ledgerFlow.wallet.entity;
 
-import com.ledgerFlow.user.User;
+import com.ledgerFlow.user.entity.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

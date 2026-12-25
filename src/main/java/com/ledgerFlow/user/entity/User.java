@@ -1,4 +1,4 @@
-package com.ledgerFlow.user;
+package com.ledgerFlow.user.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
