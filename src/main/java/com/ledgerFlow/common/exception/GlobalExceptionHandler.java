@@ -22,7 +22,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     // Error our own services throw on purpose
     @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<ErrorResponse> handleDuplicate(BusinessException ex){
+    public ResponseEntity<ErrorResponse> handleBusiness(BusinessException ex){
         return ResponseEntity.status(ex.getStatus())
                 .body(new ErrorResponse(ex.getCode(), ex.getMessage()));
     }

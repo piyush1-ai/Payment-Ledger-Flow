@@ -32,8 +32,7 @@ AuthService {
     public UserResponse register(RegisterRequest req){
         User user = userService.createUser(req);
         walletService.createWallet(user);
-        return new UserResponse(user.getId(),user.getFullName(),
-                user.getEmail(),user.getPhoneNumber());
+         return UserResponse.from(user);
     }
 
     public LoginResponse login(LoginRequest req){
@@ -45,6 +44,4 @@ AuthService {
         String token = jwtService.generateToken(email);
         return new LoginResponse(token,"Bearer", jwtService.getExpirationSeconds());
     }
-
-
 }

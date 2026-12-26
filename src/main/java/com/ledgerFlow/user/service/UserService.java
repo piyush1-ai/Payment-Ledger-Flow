@@ -13,7 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.nio.charset.StandardCharsets;
 
 @Service
 @RequiredArgsConstructor
@@ -35,6 +35,10 @@ public class UserService {
             throw new BusinessException(HttpStatus.CONFLICT,
                     "NUMBER_ALREADY_EXISTS", "Mobile number already registered");
         }
+        if (req.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST,
+                    "PASSWORD_TOO_LONG", "Password is too long");
+        }
         User user = new User();
         user.setFullName(req.fullName().trim());
         user.setEmail(email);
@@ -46,15 +50,11 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public UserResponse getUser(String email) {
-        User user = finduser(email);
-        return new UserResponse(user.getId(), user.getFullName(),
-                user.getEmail()
-                , user.getPhoneNumber());
-
+        return UserResponse.from(findUser(email));
     }
 
     // helper functions
-    private User finduser(String email) {
+    private User findUser(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
