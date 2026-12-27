@@ -1,12 +1,12 @@
 package com.ledgerFlow.wallet.controller;
 
+import com.ledgerFlow.wallet.dto.AddMoneyRequest;
 import com.ledgerFlow.wallet.dto.WalletResponse;
 import com.ledgerFlow.wallet.service.WalletService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -15,7 +15,13 @@ public class WalletController {
     private final WalletService walletService;
 
     @GetMapping("/me")
-    public WalletResponse getMyWallet(Authentication authentication){
+    public WalletResponse getMyWallet(Authentication authentication) {
         return walletService.getMyWallet(authentication.getName());
+    }
+
+    @PostMapping("/me/add-money")
+    public WalletResponse addMoney(Authentication authentication,
+                                   @Valid @RequestBody AddMoneyRequest request) {
+        return walletService.addMoney(authentication.getName(),request.amount());
     }
 }
