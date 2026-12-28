@@ -110,7 +110,7 @@ public class WalletService {
         if (recipient.getStatus() != WalletStatus.ACTIVE)
             throw new BusinessException(HttpStatus.FORBIDDEN, "ACCOUNT_IS_NOT_ACTIVE", " receiver account is not active");
 
-        if (sender.getBalance().compareTo(amount) <= 0)
+        if (sender.getBalance().compareTo(amount) < 0)
             throw new BusinessException(HttpStatus.BAD_REQUEST, "LOW_BALANCE", "Your balance is less than amount you want to transfer");
 
         // move the money
