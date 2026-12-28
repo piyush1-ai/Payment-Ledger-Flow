@@ -33,6 +33,12 @@ public class Transaction {
     @Column(updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(updatable = false)
+    private String idempotencyKey;
+
+    @Column(updatable = false)
+    private Long initiatorWalletId;
+
     //You have no @Setter, so without this constructor there would be no way to put values into a transaction.
     public Transaction(TransactionType type,BigDecimal amount) {
         this.type = type;
