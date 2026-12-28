@@ -3,7 +3,7 @@ package com.ledgerFlow.ledger.entity;
 import com.ledgerFlow.wallet.entity.Wallet;
 import jakarta.persistence.*;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "ledger_entries")
 @Getter
-@RequiredArgsConstructor
+@NoArgsConstructor
 public class LedgerEntry {
 
     @Id

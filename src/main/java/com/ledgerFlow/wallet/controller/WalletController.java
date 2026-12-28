@@ -1,6 +1,7 @@
 package com.ledgerFlow.wallet.controller;
 
 import com.ledgerFlow.wallet.dto.AddMoneyRequest;
+import com.ledgerFlow.wallet.dto.TransferRequest;
 import com.ledgerFlow.wallet.dto.WalletResponse;
 import com.ledgerFlow.wallet.service.WalletService;
 import jakarta.validation.Valid;
@@ -23,5 +24,11 @@ public class WalletController {
     public WalletResponse addMoney(Authentication authentication,
                                    @Valid @RequestBody AddMoneyRequest request) {
         return walletService.addMoney(authentication.getName(),request.amount());
+    }
+
+    @PostMapping("/me/transfer")
+    public WalletResponse transfer(Authentication authentication,
+                                   @Valid @RequestBody TransferRequest request){
+        return walletService.transfer(authentication.getName(), request.recipientPhone(),request.amount());
     }
 }

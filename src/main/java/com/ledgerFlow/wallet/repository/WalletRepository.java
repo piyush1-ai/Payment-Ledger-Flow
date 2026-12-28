@@ -16,9 +16,20 @@ public interface WalletRepository extends JpaRepository<Wallet,Long> {
     //A pessimistic lock makes the second request wait until the first one finishes
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select w from Wallet w where w.user.email = :email" )
-    Optional<Wallet> findForUpdateUserEmail(@Param("email")String email);
+    Optional<Wallet> findForUpdateByUserEmail(@Param("email")String email);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select w from Wallet w where w.type = :type")
-    Optional<Wallet> findForUpdateBYType(@Param("type")WalletType type);
+    Optional<Wallet> findForUpdateByType(@Param("type")WalletType type);
+
+    @Query("select w.id from Wallet w where w.user.email = :email")
+    Optional<Long> findWalletIdByUserEmail(@Param("email")String email);
+
+    @Query("select w.id from Wallet w where w.user.phoneNumber = :phoneNumber")
+    Optional<Long> findWalletIdByUserPhoneNumber(@Param("phoneNumber")String phoneNumber);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select w from Wallet w where w.id = :id")
+    Optional<Wallet> findForUpdateById(@Param("id")Long id);
+
 }
