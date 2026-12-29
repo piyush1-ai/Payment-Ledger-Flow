@@ -1,0 +1,1 @@
+CREATE INDEX idx_wallets_type ON wallets (type);
