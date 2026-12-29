@@ -23,12 +23,13 @@ public class WalletController {
     @PostMapping("/me/add-money")
     public WalletResponse addMoney(Authentication authentication,
                                    @Valid @RequestBody AddMoneyRequest request) {
-        return walletService.addMoney(authentication.getName(),request.amount());
+        return walletService.addMoney(authentication.getName(), request.amount());
     }
 
     @PostMapping("/me/transfer")
     public WalletResponse transfer(Authentication authentication,
-                                   @Valid @RequestBody TransferRequest request){
-        return walletService.transfer(authentication.getName(), request.recipientPhone(),request.amount());
+                                   @RequestHeader("Idempotency-key")String idempotencyKey,
+                                   @Valid @RequestBody TransferRequest request ){
+        return walletService.transfer(authentication.getName(), request.recipientPhone(), request.amount(),idempotencyKey);
     }
 }

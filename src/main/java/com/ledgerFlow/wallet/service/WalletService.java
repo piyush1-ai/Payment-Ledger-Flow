@@ -16,10 +16,12 @@ import com.ledgerFlow.wallet.repository.WalletRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -75,10 +77,14 @@ public class WalletService {
         return WalletResponse.from(wallet);
     }
 
-    @Transactional
-    public WalletResponse transfer(String email, String recipientPhone, BigDecimal amount) {
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public WalletResponse transfer(String email, String recipientPhone,
+                                   BigDecimal amount, String idempotencyKey) {
 
-        // 1. find sender wallet id and recipient wallet id
+        if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 64)
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", " Idempotency-Key is missing or too long");
+
+        // . find sender wallet id and recipient wallet id
         Long senderWalletId = walletRepository.findWalletIdByUserEmail(email)
                 .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "NOT_FOUND", " wallet not found"));
 
@@ -89,7 +95,7 @@ public class WalletService {
         if (Objects.equals(senderWalletId, recipientWalletId))
             throw new BusinessException(HttpStatus.BAD_REQUEST, "SELF_TRANSFER", " Cannot transfer to same account");
 
-        // 2. Lock in ascending ID order to prevent deadlocks
+        // . Lock in ascending ID order to prevent deadlocks
         Long firstId = Math.min(senderWalletId, recipientWalletId);
         Long secondId = Math.max(senderWalletId, recipientWalletId);
 
@@ -102,6 +108,21 @@ public class WalletService {
         Wallet sender = first.getId().equals(senderWalletId) ? first : second;
 
         Wallet recipient = first.getId().equals(recipientWalletId) ? first : second;
+
+        // look up
+        Optional<Transaction> existing = transactionRepository
+                .findTransactionByInitiatorWalletIdAndIdempotencyKey(senderWalletId, idempotencyKey);
+        if (existing.isPresent()) {
+            // if previous amount is different from this amount -> throw
+            Transaction previous = existing.get();
+
+            if (previous.getAmount().compareTo(amount) != 0) {
+                throw new BusinessException(HttpStatus.CONFLICT, "IDEMPOTENCY_KEY_REUSED",
+                        " This key was already used for a different amount");
+            }
+            // real retry : move no money
+            return WalletResponse.from(sender);
+        }
 
         // validate : sender active , recipient active , sender has enough balance
         if (sender.getStatus() != WalletStatus.ACTIVE)
@@ -119,7 +140,7 @@ public class WalletService {
 
         // transfer record
         Transaction tx = transactionRepository.save(
-                new Transaction(TransactionType.TRANSFER, amount));
+                new Transaction(TransactionType.TRANSFER, amount, idempotencyKey, senderWalletId));
 
         // ledger record
         ledgerEntryRepository.save(new LedgerEntry(amount, tx, sender, Direction.DEBIT));

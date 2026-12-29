@@ -40,8 +40,15 @@ public class Transaction {
     private Long initiatorWalletId;
 
     //You have no @Setter, so without this constructor there would be no way to put values into a transaction.
-    public Transaction(TransactionType type,BigDecimal amount) {
+    public Transaction(TransactionType type, BigDecimal amount) {
         this.type = type;
         this.amount = amount;
+    }
+
+    public Transaction(TransactionType type, BigDecimal amount, String idempotencyKey, Long initiatorWalletId) {
+        this.type = type;
+        this.amount = amount;
+        this.idempotencyKey = idempotencyKey;
+        this.initiatorWalletId = initiatorWalletId;
     }
 }
