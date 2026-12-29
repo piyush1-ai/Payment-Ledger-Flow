@@ -116,7 +116,10 @@ public class WalletService {
             // if previous amount is different from this amount -> throw
             Transaction previous = existing.get();
 
-            if (previous.getAmount().compareTo(amount) != 0) {
+            boolean differentAmount = previous.getAmount().compareTo(amount)!=0;
+            boolean differentRecipient = !ledgerEntryRepository.existsByTransactionIdAndWalletId(previous.getId(),recipientWalletId);
+
+            if (differentAmount || differentRecipient){
                 throw new BusinessException(HttpStatus.CONFLICT, "IDEMPOTENCY_KEY_REUSED",
                         " This key was already used for a different amount");
             }
