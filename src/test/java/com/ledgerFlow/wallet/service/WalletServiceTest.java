@@ -112,5 +112,6 @@ public class WalletServiceTest {
         verify(transactionRepository, never()).save(any());
         verify(ledgerEntryRepository, never()).save(any());
     }
+
 }
 
