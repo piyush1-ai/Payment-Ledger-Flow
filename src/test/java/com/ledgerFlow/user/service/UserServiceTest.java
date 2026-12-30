@@ -2,7 +2,6 @@ package com.ledgerFlow.user.service;
 
 import com.ledgerFlow.common.exception.BusinessException;
 import com.ledgerFlow.user.dto.RegisterRequest;
-import com.ledgerFlow.user.dto.UserResponse;
 import com.ledgerFlow.user.entity.Role;
 import com.ledgerFlow.user.entity.User;
 import com.ledgerFlow.user.repository.UserRepository;
